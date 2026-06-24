@@ -3,542 +3,736 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Confluence checklist — crypto spot &amp; perp</title>
-<meta name="description" content="Checklist konfluensi di luar technical analysis untuk trading crypto spot dan futures: derivatives, on-chain, struktural, sentiment, makro, dan eksekusi.">
+<title>Crypto Trade Decision Tool</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpolygon points='12,2 21,7 21,17 12,22 3,17 3,7' fill='%230A0D13' stroke='%233DDC84' stroke-width='1.5'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/dist/tabler-icons.min.css">
 <style>
-  :root{
-    --bg:#0A0D13;
-    --surface:#12161F;
-    --surface-2:#181D29;
-    --border:rgba(255,255,255,0.08);
-    --border-strong:rgba(255,255,255,0.18);
-    --text:#EDEFF4;
-    --text-dim:#919AB0;
-    --text-faint:#5C6478;
-    --mono:'JetBrains Mono', ui-monospace, monospace;
-    --sans:'Inter', system-ui, sans-serif;
-    --display:'Space Grotesk', var(--sans);
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#080B10;
+  --s1:#0E1219;
+  --s2:#131927;
+  --s3:#1A2030;
+  --border:rgba(255,255,255,0.07);
+  --b2:rgba(255,255,255,0.14);
+  --text:#EDF0F7;
+  --dim:#8892A8;
+  --faint:#4E5669;
+  --mono:'JetBrains Mono',monospace;
+  --sans:'Inter',sans-serif;
+  --head:'Space Grotesk',sans-serif;
+  --green:#3DDC84;--green-d:rgba(61,220,132,0.13);
+  --yellow:#FFCA28;--yellow-d:rgba(255,202,40,0.13);
+  --red:#FF5252;--red-d:rgba(255,82,82,0.13);
+  --blue:#4FA8FF;
+  --r:13px;
+}
+html{scroll-behavior:smooth;}
+body{font-family:var(--sans);background:radial-gradient(ellipse 80% 35% at 50% -5%,rgba(79,168,255,0.09) 0%,transparent 55%),var(--bg);color:var(--text);min-height:100vh;-webkit-font-smoothing:antialiased;}
+::selection{background:rgba(61,220,132,0.25);}
+button{font:inherit;cursor:pointer;}
+:focus-visible{outline:2px solid var(--green);outline-offset:2px;}
 
-    --p1:#FFA53D; --p1-bg:rgba(255,165,61,0.14);
-    --p2:#1FE6C4; --p2-bg:rgba(31,230,196,0.14);
-    --p3:#B07CFF; --p3-bg:rgba(176,124,255,0.14);
-    --p4:#FF5FA8; --p4-bg:rgba(255,95,168,0.14);
-    --p5:#4FA8FF; --p5-bg:rgba(79,168,255,0.14);
-    --p6:#FF5C5C; --p6-bg:rgba(255,92,92,0.14);
+/* TOPBAR */
+.topbar{position:sticky;top:0;z-index:60;display:flex;align-items:center;justify-content:space-between;padding:13px 24px;background:rgba(8,11,16,0.88);backdrop-filter:blur(12px);border-bottom:0.5px solid var(--border);}
+.brand{display:flex;align-items:center;gap:9px;font-family:var(--mono);font-size:12px;color:var(--dim);letter-spacing:.05em;}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 7px var(--green);animation:pulse 2.4s ease-in-out infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.45;}}
+.top-right{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:12px;}
+.top-badge{padding:3px 11px;border-radius:20px;font-size:11px;font-weight:600;border:1px solid var(--faint);color:var(--faint);transition:all .25s;}
 
-    --good:#3DDC84; --warn:#FFC93C; --bad:#FF5C5C; --gray:#5C6478;
-    --radius:14px;
-  }
-  *{box-sizing:border-box;}
-  html{scroll-behavior:smooth;}
-  body{
-    margin:0;
-    background:
-      radial-gradient(circle at 14% -6%, rgba(79,168,255,0.10), transparent 38%),
-      radial-gradient(circle at 88% 4%, rgba(31,230,196,0.08), transparent 36%),
-      radial-gradient(circle at 50% 100%, rgba(176,124,255,0.06), transparent 40%),
-      var(--bg);
-    color:var(--text);
-    font-family:var(--sans);
-    line-height:1.6;
-    -webkit-font-smoothing:antialiased;
-  }
-  a{color:inherit;}
-  ::selection{background:rgba(61,220,132,0.28);}
-  :focus-visible{outline:2px solid var(--good); outline-offset:2px;}
-  button{font:inherit;}
+/* WRAP */
+.wrap{max-width:1060px;margin:0 auto;padding:0 20px 80px;}
 
-  .topbar{
-    position:sticky; top:0; z-index:60;
-    display:flex; align-items:center; justify-content:space-between;
-    padding:10px 20px;
-    background:rgba(10,13,19,0.82);
-    backdrop-filter:blur(10px);
-    border-bottom:0.5px solid var(--border);
-  }
-  .topbar-brand{display:flex; align-items:center; gap:8px; font-family:var(--mono); font-size:12px; letter-spacing:0.04em; color:var(--text-dim);}
-  .topbar-brand i{font-size:15px; color:var(--good);}
-  .topbar-mini{display:flex; align-items:center; gap:8px; font-family:var(--mono); font-size:12px;}
-  .mini-dot{width:7px; height:7px; border-radius:50%; background:var(--gray); flex-shrink:0; transition:background .25s, box-shadow .25s;}
+/* HERO */
+.hero{padding:42px 0 30px;border-bottom:0.5px solid var(--border);margin-bottom:32px;}
+.eyebrow{font-family:var(--mono);font-size:11px;color:var(--green);letter-spacing:.08em;margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+.eyebrow::before{content:'';width:16px;height:1px;background:var(--green);}
+.hero h1{font-family:var(--head);font-size:clamp(26px,3.8vw,38px);font-weight:700;letter-spacing:-.02em;line-height:1.15;margin-bottom:12px;}
+.hero h1 .g1{background:linear-gradient(100deg,#4FA8FF,#1FE6C4);-webkit-background-clip:text;background-clip:text;color:transparent;}
+.hero h1 .g2{background:linear-gradient(100deg,#FFA53D,#FFCA28);-webkit-background-clip:text;background-clip:text;color:transparent;}
+.hero p{color:var(--dim);font-size:14px;max-width:600px;line-height:1.65;}
 
-  .wrap{max-width:1080px; margin:0 auto; padding:0 20px;}
+/* LAYOUT */
+.layout{display:grid;grid-template-columns:272px 1fr;gap:24px;align-items:start;}
+@media(max-width:820px){.layout{grid-template-columns:1fr;}}
 
-  .hero{padding:48px 0 32px;}
-  .hero-eyebrow{font-family:var(--mono); font-size:12px; color:var(--good); letter-spacing:0.06em; margin:0 0 14px; display:flex; align-items:center; gap:8px;}
-  .hero-eyebrow::before{content:''; width:18px; height:1px; background:var(--good);}
-  .hero-title{font-family:var(--display); font-weight:600; font-size:clamp(28px,4vw,40px); letter-spacing:-0.01em; margin:0 0 14px; max-width:680px;}
-  .hero-title .grad{
-    background:linear-gradient(95deg, var(--p2), var(--p5) 45%, var(--p3) 85%);
-    -webkit-background-clip:text; background-clip:text; color:transparent;
-  }
-  .hero-sub{color:var(--text-dim); font-size:15px; max-width:600px; margin:0;}
+/* SIDEBAR */
+.sidebar{position:sticky;top:64px;display:flex;flex-direction:column;gap:14px;}
+@media(max-width:820px){.sidebar{position:static;}}
 
-  .layout{display:grid; grid-template-columns:280px 1fr; gap:28px; padding-bottom:48px; align-items:start;}
-  @media (max-width:860px){ .layout{grid-template-columns:1fr;} }
+/* RADAR CARD */
+.radar-card{background:var(--s1);border:0.5px solid var(--b2);border-radius:var(--r);padding:18px;text-align:center;position:relative;overflow:hidden;}
+.radar-card::before{content:'';position:absolute;inset:-60%;background:conic-gradient(from 0deg,#FFA53D,#1FE6C4,#B07CFF,#FF5FA8,#4FA8FF,#FFD166,#FFA53D);filter:blur(36px);opacity:.18;animation:spin 18s linear infinite;z-index:0;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.radar-card>*{position:relative;z-index:1;}
+.radar-svg{width:100%;max-width:234px;height:auto;}
+.radar-cap{font-family:var(--mono);font-size:11px;color:var(--faint);letter-spacing:.04em;margin-top:6px;display:block;}
 
-  .sidebar{position:sticky; top:64px; display:flex; flex-direction:column; gap:16px;}
-  @media (max-width:860px){ .sidebar{position:static;} }
+/* SCORE PANEL */
+.score-panel{background:var(--s1);border:0.5px solid var(--border);border-radius:var(--r);padding:18px 20px;}
+.sc-top{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:8px;}
+.sc-num{font-family:var(--mono);font-size:30px;font-weight:500;}
+.sc-pct{font-family:var(--mono);font-size:13px;color:var(--dim);}
+.sc-bar-t{height:6px;background:var(--s3);border-radius:3px;overflow:hidden;margin-bottom:14px;}
+.sc-bar-f{height:100%;width:0%;border-radius:3px;transition:width .35s ease,background .3s;}
+.sc-level{font-family:var(--mono);font-size:12px;font-weight:600;padding:6px 12px;border-radius:8px;border:1px solid var(--faint);color:var(--faint);background:transparent;display:inline-block;margin-bottom:14px;transition:all .25s;}
+.sc-legend{display:flex;flex-direction:column;gap:8px;padding-top:12px;border-top:0.5px solid var(--border);}
+.leg-row{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--dim);}
+.leg-dot{width:7px;height:7px;border-radius:2px;flex-shrink:0;}
+.leg-name{flex:1;}
+.leg-val{font-family:var(--mono);font-size:11px;color:var(--text);}
 
-  .radar-card{
-    background:var(--surface); border:0.5px solid var(--border); border-radius:var(--radius);
-    padding:18px; text-align:center; position:relative; overflow:hidden;
-  }
-  .radar-card::before{
-    content:''; position:absolute; inset:-55%;
-    background:conic-gradient(from 0deg, var(--p1), var(--p2), var(--p3), var(--p4), var(--p5), var(--p6), var(--p1));
-    filter:blur(34px); opacity:0.20; animation:spin 16s linear infinite; z-index:0;
-  }
-  .radar-card > *{position:relative; z-index:1;}
-  @keyframes spin{to{transform:rotate(360deg);}}
-  .radar-caption{font-family:var(--mono); font-size:11px; color:var(--text-faint); margin-top:6px; letter-spacing:0.04em; display:block;}
-  .radar-grid-line{fill:none; stroke:var(--border-strong); stroke-width:0.75;}
-  .radar-axis-line{stroke:var(--border); stroke-width:0.75;}
-  .radar-label{font-family:var(--mono); font-size:9px; font-weight:600;}
+/* MAIN */
+.coin-row{display:flex;align-items:center;gap:10px;background:var(--s1);border:0.5px solid var(--b2);border-radius:var(--r);padding:4px 4px 4px 16px;margin-bottom:16px;}
+.coin-row label{font-family:var(--mono);font-size:12px;color:var(--dim);white-space:nowrap;}
+.coin-inp{flex:1;background:transparent;border:none;outline:none;font-family:var(--mono);font-size:16px;font-weight:600;color:var(--text);text-transform:uppercase;letter-spacing:.06em;padding:9px 6px;}
+.coin-inp::placeholder{color:var(--faint);font-size:13px;text-transform:none;letter-spacing:0;font-weight:400;}
+.clear-btn{font-family:var(--mono);font-size:12px;color:var(--dim);background:var(--s3);border:none;border-radius:8px;padding:8px 13px;white-space:nowrap;}
+.clear-btn:hover{color:var(--text);}
 
-  .score-panel{background:var(--surface); border:0.5px solid var(--border); border-radius:var(--radius); padding:20px 22px;}
-  .score-row{display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin-bottom:10px; flex-wrap:wrap;}
-  .score-num{font-family:var(--mono); font-size:32px; font-weight:500;}
-  .score-pct{font-family:var(--mono); font-size:14px; color:var(--text-dim);}
-  .score-bar-track{height:7px; background:var(--surface-2); border-radius:4px; overflow:hidden; margin-bottom:14px;}
-  .score-bar-fill{height:100%; width:0%; background:var(--gray); transition:width .3s ease, background .3s ease;}
-  .level-row{display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;}
-  .level-badge{font-family:var(--mono); font-size:12px; font-weight:500; padding:6px 12px; border-radius:8px; border:1px solid var(--gray); color:var(--gray); background:transparent; transition:all .25s ease;}
-  .reset-btn{font-family:var(--mono); font-size:12px; color:var(--text-dim); background:transparent; border:0.5px solid var(--border-strong); border-radius:8px; padding:6px 12px; cursor:pointer; display:inline-flex; align-items:center; gap:6px;}
-  .reset-btn:hover{color:var(--text); border-color:var(--text-dim);}
+/* MODE TOGGLE */
+.mode-wrap{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--s1);border:0.5px solid var(--border);border-radius:var(--r);padding:4px;margin-bottom:26px;}
+.mode-btn{display:flex;align-items:center;justify-content:center;gap:8px;padding:12px 10px;border:none;border-radius:9px;background:transparent;color:var(--dim);font-family:var(--head);font-size:14px;font-weight:600;transition:all .2s;}
+.mode-btn.active-spot{background:var(--s3);color:#4FA8FF;box-shadow:0 1px 10px rgba(0,0,0,.4);}
+.mode-btn.active-futures{background:var(--s3);color:#FFCA28;box-shadow:0 1px 10px rgba(0,0,0,.4);}
+.mode-icon{font-size:17px;}
 
-  .pillar-legend{display:flex; flex-direction:column; gap:9px; margin-top:18px; padding-top:16px; border-top:0.5px solid var(--border);}
-  .legend-chip{display:flex; align-items:center; gap:8px; font-size:12.5px; color:var(--text-dim);}
-  .legend-dot{width:8px; height:8px; border-radius:2px; flex-shrink:0;}
-  .legend-chip span.lc-name{flex:1;}
-  .legend-chip span.lc-val{font-family:var(--mono); color:var(--text);}
+/* SECTION HEADER */
+.sec-hd{display:flex;align-items:center;gap:10px;margin:22px 0 10px;}
+.sec-dot{width:9px;height:9px;border-radius:3px;flex-shrink:0;}
+.sec-label{font-family:var(--mono);font-size:11px;letter-spacing:.07em;color:var(--dim);flex:1;}
+.sec-src{font-family:var(--mono);font-size:10px;color:var(--faint);}
 
-  .tabs{display:flex; gap:2px; overflow-x:auto; border-bottom:0.5px solid var(--border); margin-bottom:22px; scrollbar-width:thin;}
-  .tab{
-    display:flex; align-items:center; gap:7px; padding:12px 15px; background:transparent; border:none;
-    border-bottom:2px solid transparent; color:var(--text-dim); font-size:13px; font-weight:500;
-    cursor:pointer; white-space:nowrap; flex-shrink:0; border-radius:8px 8px 0 0; transition:color .15s, background .15s, border-color .15s;
-  }
-  .tab i{font-size:16px;}
-  .tab .tab-chip{font-family:var(--mono); font-size:11px; color:var(--text-faint);}
-  .tab.active{color:var(--accent); border-bottom-color:var(--accent); background:var(--accent-bg);}
-  .tab.active .tab-chip{color:var(--accent);}
-  .tab:hover:not(.active){color:var(--text); background:var(--surface-2);}
+/* QUESTION CARD */
+.q-card{background:var(--s1);border:0.5px solid var(--border);border-radius:var(--r);padding:15px 16px;margin-bottom:7px;display:flex;align-items:flex-start;justify-content:space-between;gap:14px;transition:border-color .2s,background .2s;}
+.q-card:hover{background:var(--s2);}
+.q-card.yes{border-color:rgba(61,220,132,.38);background:rgba(61,220,132,.04);}
+.q-card.no{border-color:rgba(255,82,82,.35);background:rgba(255,82,82,.04);}
+.q-left{flex:1;min-width:0;}
+.q-title{display:block;font-size:14px;font-weight:600;color:var(--text);margin-bottom:4px;line-height:1.4;}
+.q-hint{display:block;font-size:12.5px;color:var(--dim);line-height:1.55;}
 
-  .panel{background:var(--surface); border:0.5px solid var(--border); border-radius:var(--radius); padding:22px 24px 8px; border-top:3px solid var(--accent);}
-  .panel-head{display:flex; align-items:center; gap:12px; margin-bottom:6px;}
-  .panel-icon{width:36px; height:36px; border-radius:9px; display:flex; align-items:center; justify-content:center; flex-shrink:0; font-size:18px; background:var(--accent-bg); color:var(--accent);}
-  .panel-title{font-family:var(--display); font-weight:600; font-size:18px; display:block;}
-  .panel-source{font-family:var(--mono); font-size:11px; color:var(--text-faint); display:block; margin-top:2px;}
-  .panel-chip{margin-left:auto; font-family:var(--mono); font-size:12px; color:var(--text-dim); white-space:nowrap;}
+/* YES / NO */
+.yn{display:flex;gap:5px;flex-shrink:0;margin-top:1px;}
+.yn-btn{width:46px;height:34px;border-radius:7px;border:1.5px solid var(--b2);background:transparent;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--faint);transition:all .15s;}
+.yn-btn:hover{color:var(--text);border-color:var(--dim);}
+.yn-btn.y-on{background:var(--green-d);border-color:var(--green);color:var(--green);}
+.yn-btn.n-on{background:var(--red-d);border-color:var(--red);color:var(--red);}
 
-  .item{display:flex; gap:12px; padding:14px 2px; border-top:0.5px solid var(--border); cursor:pointer; border-radius:8px; transition:background .15s;}
-  .item:hover{background:var(--surface-2);}
-  .item input{appearance:none; -webkit-appearance:none; width:18px; height:18px; border-radius:5px; border:1.5px solid var(--border-strong); margin-top:2px; flex-shrink:0; cursor:pointer; position:relative; background:var(--surface-2);}
-  .item input:checked{background:var(--accent); border-color:var(--accent);}
-  .item input:checked::after{content:''; position:absolute; left:5px; top:1px; width:5px; height:9px; border:solid var(--bg); border-width:0 2px 2px 0; transform:rotate(45deg);}
-  .item-title{display:block; font-size:14px; font-weight:500; color:var(--text);}
-  .item-desc{display:block; font-size:13px; color:var(--text-dim); margin-top:2px; line-height:1.55;}
+/* VERDICT */
+.verdict-area{margin-top:28px;}
+.verdict-main{border-radius:16px;border:1px solid var(--b2);background:rgba(14,18,25,.95);backdrop-filter:blur(14px);overflow:hidden;transition:border-color .3s,background .3s;}
+.verdict-main.v-entry{border-color:rgba(61,220,132,.45);background:rgba(8,22,14,.96);}
+.verdict-main.v-watch{border-color:rgba(255,202,40,.45);background:rgba(22,18,8,.96);}
+.verdict-main.v-skip{border-color:rgba(255,82,82,.45);background:rgba(22,8,8,.96);}
+.verdict-top{display:flex;align-items:center;justify-content:space-between;padding:20px 24px 16px;gap:16px;flex-wrap:wrap;}
+.v-left{display:flex;align-items:center;gap:16px;}
+.v-emoji{font-size:30px;line-height:1;}
+.v-signal{font-family:var(--head);font-size:22px;font-weight:700;letter-spacing:-.02em;display:block;}
+.v-sub{font-size:13px;color:var(--dim);margin-top:3px;display:block;}
+.v-entry .v-signal{color:var(--green);}
+.v-watch .v-signal{color:var(--yellow);}
+.v-skip .v-signal{color:var(--red);}
+.v-none .v-signal{color:var(--faint);}
+.v-score-box{text-align:right;}
+.v-score-num{font-family:var(--mono);font-size:26px;font-weight:600;display:block;line-height:1;}
+.v-score-of{font-family:var(--mono);font-size:11px;color:var(--faint);}
+.v-bar-t{height:4px;background:var(--s3);margin:0 24px 0;}
+.v-bar-f{height:100%;width:0%;transition:width .4s ease,background .3s;}
 
-  .levels{display:grid; grid-template-columns:repeat(auto-fit, minmax(220px,1fr)); gap:12px; padding:8px 0 40px;}
-  .level-card{border-radius:var(--radius); padding:16px 18px; border:0.5px solid var(--border); border-left:3px solid var(--gray); display:flex; gap:12px; align-items:flex-start;}
-  .level-card i{font-size:18px; margin-top:1px;}
-  .level-card .lc-label{font-family:var(--mono); font-size:12px; font-weight:500; margin-bottom:4px; display:block;}
-  .level-card .lc-desc{font-size:13px; color:var(--text-dim);}
-  .level-card.good{background:rgba(61,220,132,0.08); border-left-color:var(--good);} .level-card.good .lc-label, .level-card.good i{color:var(--good);}
-  .level-card.warn{background:rgba(255,201,60,0.08); border-left-color:var(--warn);} .level-card.warn .lc-label, .level-card.warn i{color:var(--warn);}
-  .level-card.bad{background:rgba(255,92,92,0.08); border-left-color:var(--bad);} .level-card.bad .lc-label, .level-card.bad i{color:var(--bad);}
+/* HOLD DURATION (spot only) */
+.hold-row{display:grid;grid-template-columns:1fr 1fr;gap:0;border-top:0.5px solid rgba(255,255,255,.07);margin-top:14px;}
+.hold-cell{padding:14px 24px;display:flex;flex-direction:column;gap:3px;}
+.hold-cell+.hold-cell{border-left:0.5px solid rgba(255,255,255,.07);}
+.hold-caption{font-family:var(--mono);font-size:10px;color:var(--faint);letter-spacing:.06em;}
+.hold-value{font-family:var(--head);font-size:17px;font-weight:600;}
+.hold-type{font-size:12px;color:var(--dim);}
 
-  footer{border-top:0.5px solid var(--border); padding:28px 0 48px;}
-  footer p{font-size:13px; color:var(--text-faint); max-width:660px; margin:0 0 8px;}
-  footer .foot-row{display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-top:18px;}
-  footer .tag{font-family:var(--mono); font-size:11px; color:var(--text-faint);}
+/* EXIT TRIGGERS (spot only) */
+.exit-block{border-top:0.5px solid rgba(255,255,255,.07);padding:16px 24px;}
+.exit-title{font-family:var(--mono);font-size:10px;color:var(--faint);letter-spacing:.07em;margin-bottom:10px;}
+.exit-list{display:flex;flex-direction:column;gap:7px;}
+.exit-item{display:flex;align-items:flex-start;gap:10px;font-size:13px;color:var(--dim);line-height:1.45;}
+.exit-badge{font-size:14px;flex-shrink:0;margin-top:1px;}
 
-  @media (prefers-reduced-motion: reduce){
-    html{scroll-behavior:auto;}
-    .score-bar-fill, .level-badge, .mini-dot, .tab{transition:none;}
-    .radar-card::before{animation:none;}
-  }
+/* RESET ROW */
+.reset-row{display:flex;justify-content:flex-end;margin-top:8px;}
+.reset-link{font-family:var(--mono);font-size:11px;color:var(--faint);background:none;border:none;padding:4px 0;}
+.reset-link:hover{color:var(--dim);}
+
+/* FOOTER */
+footer{border-top:0.5px solid var(--border);padding:28px 20px;margin-top:60px;}
+footer p{font-size:12px;color:var(--faint);max-width:560px;margin:0 auto;text-align:center;line-height:1.6;}
 </style>
 </head>
 <body>
 
 <div class="topbar">
-  <div class="topbar-brand"><i class="ti ti-hexagon"></i>confluence-checklist</div>
-  <div class="topbar-mini"><span class="mini-dot" id="mini-dot"></span><span id="mini-score">0/26</span></div>
+  <div class="brand"><span class="live-dot"></span>trade decision tool</div>
+  <div class="top-right">
+    <span id="top-mode" style="font-size:11px;color:var(--faint);">SPOT MODE</span>
+    <span class="top-badge" id="top-badge">— / —</span>
+  </div>
 </div>
 
 <div class="wrap">
-  <section class="hero">
-    <p class="hero-eyebrow">beyond technical analysis</p>
-    <h1 class="hero-title">Cek <span class="grad">confluence</span> sebelum entry, di enam pilar sekaligus</h1>
-    <p class="hero-sub">26 sinyal di luar chart harga, dari derivatives microstructure sampai manajemen risiko eksekusi. Pindah antar tab untuk tiap pilar, centang yang terkonfirmasi di Coinglass, Artemis, Arkham, dan DefiLlama — hexagon di kiri menunjukkan keseimbangannya secara real-time.</p>
-  </section>
+  <div class="hero">
+    <p class="eyebrow">beyond technical analysis</p>
+    <h1>Valuasi <span class="g1">Spot</span> &amp; microstructure <span class="g2">Futures</span></h1>
+    <p>Spot: valuasi fundamental seperti saham — revenue, tokenomics, capital flow, narasi. Futures: pure derivatives microstructure. Jawab YES / NO, verdict + hold duration + exit trigger muncul otomatis.</p>
+  </div>
 
   <div class="layout">
+    <!-- SIDEBAR -->
     <aside class="sidebar">
       <div class="radar-card">
-        <svg id="radar-svg" viewBox="0 0 220 220" style="width:100%; max-width:230px; height:auto;" role="img" aria-label="Radar enam pilar yang menunjukkan persentase checklist terkonfirmasi tiap pilar">
-          <g id="radar-grid"></g>
-          <g id="radar-axes"></g>
-          <polygon id="radar-data" points="" fill="rgba(92,100,120,0.15)" stroke="#5C6478" stroke-width="2" stroke-linejoin="round"/>
-          <g id="radar-dots"></g>
-          <g id="radar-labels"></g>
+        <svg class="radar-svg" id="rsvg" viewBox="0 0 220 220" role="img" aria-label="Radar enam pilar">
+          <g id="rgrid"></g><g id="raxes"></g>
+          <polygon id="rpoly" points="" fill="rgba(92,100,120,0.13)" stroke="#5C6478" stroke-width="1.8" stroke-linejoin="round"/>
+          <g id="rdots"></g><g id="rlabels"></g>
         </svg>
-        <span class="radar-caption">peta keseimbangan 6 pilar</span>
+        <span class="radar-cap">keseimbangan 6 pilar</span>
       </div>
 
       <div class="score-panel">
-        <div class="score-row">
-          <span class="score-num" id="score-num">0 / 26</span>
-          <span class="score-pct" id="score-pct">0%</span>
+        <div class="sc-top">
+          <span class="sc-num" id="sc-num">0 / 0</span>
+          <span class="sc-pct" id="sc-pct">0%</span>
         </div>
-        <div class="score-bar-track"><div class="score-bar-fill" id="score-bar"></div></div>
-        <div class="level-row">
-          <span class="level-badge" id="level-badge">belum ada data</span>
-          <button class="reset-btn" id="reset-btn" type="button"><i class="ti ti-refresh"></i>reset</button>
-        </div>
-        <div class="pillar-legend">
-          <span class="legend-chip"><span class="legend-dot" style="background:var(--p1)"></span><span class="lc-name">derivatives</span><span class="lc-val" id="chip-p1">0/5</span></span>
-          <span class="legend-chip"><span class="legend-dot" style="background:var(--p2)"></span><span class="lc-name">on-chain</span><span class="lc-val" id="chip-p2">0/4</span></span>
-          <span class="legend-chip"><span class="legend-dot" style="background:var(--p3)"></span><span class="lc-name">struktural</span><span class="lc-val" id="chip-p3">0/3</span></span>
-          <span class="legend-chip"><span class="legend-dot" style="background:var(--p4)"></span><span class="lc-name">sentiment</span><span class="lc-val" id="chip-p4">0/5</span></span>
-          <span class="legend-chip"><span class="legend-dot" style="background:var(--p5)"></span><span class="lc-name">makro</span><span class="lc-val" id="chip-p5">0/5</span></span>
-          <span class="legend-chip"><span class="legend-dot" style="background:var(--p6)"></span><span class="lc-name">eksekusi</span><span class="lc-val" id="chip-p6">0/4</span></span>
-        </div>
+        <div class="sc-bar-t"><div class="sc-bar-f" id="sc-bar"></div></div>
+        <span class="sc-level" id="sc-level">belum ada jawaban</span>
+        <div class="sc-legend" id="sc-legend"></div>
       </div>
     </aside>
 
+    <!-- MAIN -->
     <main>
-      <div class="tabs" role="tablist" id="tabs">
-        <button class="tab active" role="tab" aria-selected="true" tabindex="0" data-tab="1" style="--accent:var(--p1); --accent-bg:var(--p1-bg);"><i class="ti ti-chart-candle"></i>Derivatives<span class="tab-chip" id="tab-chip-1">0/5</span></button>
-        <button class="tab" role="tab" aria-selected="false" tabindex="-1" data-tab="2" style="--accent:var(--p2); --accent-bg:var(--p2-bg);"><i class="ti ti-coin"></i>On-chain<span class="tab-chip" id="tab-chip-2">0/4</span></button>
-        <button class="tab" role="tab" aria-selected="false" tabindex="-1" data-tab="3" style="--accent:var(--p3); --accent-bg:var(--p3-bg);"><i class="ti ti-calendar-event"></i>Struktural<span class="tab-chip" id="tab-chip-3">0/3</span></button>
-        <button class="tab" role="tab" aria-selected="false" tabindex="-1" data-tab="4" style="--accent:var(--p4); --accent-bg:var(--p4-bg);"><i class="ti ti-users"></i>Sentiment<span class="tab-chip" id="tab-chip-4">0/5</span></button>
-        <button class="tab" role="tab" aria-selected="false" tabindex="-1" data-tab="5" style="--accent:var(--p5); --accent-bg:var(--p5-bg);"><i class="ti ti-world"></i>Makro<span class="tab-chip" id="tab-chip-5">0/5</span></button>
-        <button class="tab" role="tab" aria-selected="false" tabindex="-1" data-tab="6" style="--accent:var(--p6); --accent-bg:var(--p6-bg);"><i class="ti ti-shield-check"></i>Eksekusi<span class="tab-chip" id="tab-chip-6">0/4</span></button>
+      <div class="coin-row">
+        <label for="coinInp">COIN</label>
+        <input class="coin-inp" id="coinInp" type="text" placeholder="ketik nama koin, contoh: SOL" maxlength="20" spellcheck="false" autocomplete="off">
+        <button class="clear-btn" id="clearAll">Reset semua</button>
       </div>
 
-      <div class="tab-panel panel" data-panel="1" style="--accent:var(--p1); --accent-bg:var(--p1-bg);">
-        <div class="panel-head">
-          <div class="panel-icon"><i class="ti ti-chart-candle"></i></div>
-          <div>
-            <span class="panel-title">Derivatives &amp; market microstructure</span>
-            <span class="panel-source">coinglass · velo data · laevitas</span>
+      <div class="mode-wrap">
+        <button class="mode-btn active-spot" id="btnSpot">
+          <span class="mode-icon">📊</span>Spot / Invest
+        </button>
+        <button class="mode-btn" id="btnFutures">
+          <span class="mode-icon">⚡</span>Futures / Perp
+        </button>
+      </div>
+
+      <div id="qWrap"></div>
+
+      <!-- VERDICT -->
+      <div class="verdict-area">
+        <div class="verdict-main v-none" id="vCard">
+          <div class="verdict-top">
+            <div class="v-left">
+              <span class="v-emoji" id="vEmoji">🤔</span>
+              <div>
+                <span class="v-signal" id="vSignal">Belum ada jawaban</span>
+                <span class="v-sub" id="vSub">Jawab pertanyaan di atas untuk melihat verdict</span>
+              </div>
+            </div>
+            <div class="v-score-box">
+              <span class="v-score-num" id="vNum">—</span>
+              <span class="v-score-of">YES dijawab</span>
+              <div class="sc-bar-t" style="margin-top:6px;width:90px;"><div class="sc-bar-f" id="vBar"></div></div>
+            </div>
           </div>
-          <span class="panel-chip" id="panel-chip-1">0/5</span>
-        </div>
-        <label class="item"><input type="checkbox" class="item-check" id="c1" data-pillar="1">
-          <span><span class="item-title">OI vs price divergence</span><span class="item-desc">Harga naik tapi open interest turun, itu short squeeze, bukan tren beli asli</span></span></label>
-        <label class="item"><input type="checkbox" class="item-check" id="c2" data-pillar="1">
-          <span><span class="item-title">Funding rate &amp; basis spread imbalance</span><span class="item-desc">Funding sangat positif plus harga mulai melambat, sinyal mean-reversion short</span></span></label>
-        <label class="item"><input type="checkbox" class="item-check" id="c3" data-pillar="1">
-          <span><span class="item-title">Liquidation heatmap, efek magnet</span><span class="item-desc">Cluster likuidasi terbesar jadi target take profit atau zona fade the wick</span></span></label>
-        <label class="item"><input type="checkbox" class="item-check" id="c4" data-pillar="1">
-          <span><span class="item-title">CVD spot vs perp</span><span class="item-desc">Perp CVD naik tapi spot CVD datar, tanda distribusi diam-diam, formasi top mekanis</span></span></label>
-        <label class="item"><input type="checkbox" class="item-check" id="c5" data-pillar="1">
-          <span><span class="item-title">Long/short ratio, top accounts vs global</span><span class="item-desc">Ritel long ramai-ramai, top traders justru short, ikuti yang punya informasi lebih baik</span></span></label>
-      </div>
-
-      <div class="tab-panel panel" data-panel="2" hidden style="--accent:var(--p2); --accent-bg:var(--p2-bg);">
-        <div class="panel-head">
-          <div class="panel-icon"><i class="ti ti-coin"></i></div>
-          <div>
-            <span class="panel-title">On-chain &amp; fundamental liquidity</span>
-            <span class="panel-source">artemis · defillama · arkham</span>
+          <div class="v-bar-t"><div class="v-bar-f" id="vBarWide" style="height:3px;"></div></div>
+          <div id="holdRow" hidden class="hold-row">
+            <div class="hold-cell">
+              <span class="hold-caption">DURASI HOLD</span>
+              <span class="hold-value" id="holdDur">—</span>
+              <span class="hold-type" id="holdType">—</span>
+            </div>
+            <div class="hold-cell">
+              <span class="hold-caption">TIPE SETUP</span>
+              <span class="hold-value" id="holdSetup" style="font-size:14px;">—</span>
+              <span class="hold-type" id="holdNote">—</span>
+            </div>
           </div>
-          <span class="panel-chip" id="panel-chip-2">0/4</span>
-        </div>
-        <label class="item"><input type="checkbox" class="item-check" id="c6" data-pillar="2">
-          <span><span class="item-title">Stablecoin inflow/outflow ke chain</span><span class="item-desc">Tanpa pasokan stablecoin baru yang masuk, harga sulit naik secara struktural</span></span></label>
-        <label class="item"><input type="checkbox" class="item-check" id="c7" data-pillar="2">
-          <span><span class="item-title">Daily active addresses vs FDV</span><span class="item-desc">Harga terbang tapi user aktif harian datar, itu pump sepihak, bukan adopsi nyata</span></span></label>
-        <label class="item"><input type="checkbox" class="item-check" id="c8" data-pillar="2">
-          <span><span class="item-title">DEX volume dominance vs CEX</span><span class="item-desc">Volume didominasi DEX, narasi organik dan on-chain, didominasi CEX, permainan order book</span></span></label>
-        <label class="item"><input type="checkbox" class="item-check" id="c9" data-pillar="2">
-          <span><span class="item-title">Smart money &amp; exchange flow</span><span class="item-desc">Wallet smart money kirim token besar ke CEX, supply itu akan hantam order book</span></span></label>
-      </div>
-
-      <div class="tab-panel panel" data-panel="3" hidden style="--accent:var(--p3); --accent-bg:var(--p3-bg);">
-        <div class="panel-head">
-          <div class="panel-icon"><i class="ti ti-calendar-event"></i></div>
-          <div>
-            <span class="panel-title">Event-driven &amp; structural mechanics</span>
-            <span class="panel-source">tokenunlocks · deribit</span>
+          <div id="exitBlock" hidden class="exit-block">
+            <p class="exit-title">EXIT / CABUT JIKA TERJADI:</p>
+            <div class="exit-list" id="exitList"></div>
           </div>
-          <span class="panel-chip" id="panel-chip-3">0/3</span>
         </div>
-        <label class="item"><input type="checkbox" class="item-check" id="c10" data-pillar="3">
-          <span><span class="item-title">Vesting cliff &amp; token unlock</span><span class="item-desc">Unlock di atas 2-5 persen circulating supply dalam 7 hari, peluang short struktural</span></span></label>
-        <label class="item"><input type="checkbox" class="item-check" id="c11" data-pillar="3">
-          <span><span class="item-title">Options max pain, tiap jumat</span><span class="item-desc">Harga spot cenderung tertarik ke level max pain menjelang expiry opsi mingguan</span></span></label>
-        <label class="item"><input type="checkbox" class="item-check" id="c12" data-pillar="3">
-          <span><span class="item-title">Protocol revenue / fee spike</span><span class="item-desc">Lonjakan fee organik di Artemis menandakan modal pintar sedang masuk ke protokol</span></span></label>
+        <div class="reset-row"><button class="reset-link" id="resetAns">reset jawaban</button></div>
       </div>
-
-      <div class="tab-panel panel" data-panel="4" hidden style="--accent:var(--p4); --accent-bg:var(--p4-bg);">
-        <div class="panel-head">
-          <div class="panel-icon"><i class="ti ti-users"></i></div>
-          <div>
-            <span class="panel-title">Sentiment, social &amp; holder behavior</span>
-            <span class="panel-source">lunarcrush · santiment · nansen · cryptoquant</span>
-          </div>
-          <span class="panel-chip" id="panel-chip-4">0/5</span>
-        </div>
-        <label class="item"><input type="checkbox" class="item-check" id="c13" data-pillar="4">
-          <span><span class="item-title">Social dominance &amp; mention spike</span><span class="item-desc">Lonjakan mention sebelum harga bergerak, itu early narrative, bukan FOMO yang telat</span></span></label>
-        <label class="item"><input type="checkbox" class="item-check" id="c14" data-pillar="4">
-          <span><span class="item-title">Whale holder distribution</span><span class="item-desc">Cek top 10 sampai 100 wallet, sedang akumulasi atau justru distribusi diam-diam</span></span></label>
-        <label class="item"><input type="checkbox" class="item-check" id="c15" data-pillar="4">
-          <span><span class="item-title">Exchange reserve / net flow</span><span class="item-desc">Reserve di bursa turun, potensi supply shock bullish, reserve naik, tekanan jual</span></span></label>
-        <label class="item"><input type="checkbox" class="item-check" id="c16" data-pillar="4">
-          <span><span class="item-title">Fear &amp; greed index ekstrem</span><span class="item-desc">Extreme fear atau greed sering jadi sinyal kontrarian untuk entry atau exit</span></span></label>
-        <label class="item"><input type="checkbox" class="item-check" id="c17" data-pillar="4">
-          <span><span class="item-title">Borrow rate spike di lending market</span><span class="item-desc">Borrow rate stablecoin melonjak, leverage tinggi, rawan likuidasi berantai di pasar</span></span></label>
-      </div>
-
-      <div class="tab-panel panel" data-panel="5" hidden style="--accent:var(--p5); --accent-bg:var(--p5-bg);">
-        <div class="panel-head">
-          <div class="panel-icon"><i class="ti ti-world"></i></div>
-          <div>
-            <span class="panel-title">Macro &amp; cross-asset liquidity</span>
-            <span class="panel-source">dxy · btc dominance · macro calendar</span>
-          </div>
-          <span class="panel-chip" id="panel-chip-5">0/5</span>
-        </div>
-        <label class="item"><input type="checkbox" class="item-check" id="c18" data-pillar="5">
-          <span><span class="item-title">BTC dominance trend</span><span class="item-desc">Dominance turun, altseason, dominance naik, rotasi dana kembali ke bitcoin</span></span></label>
-        <label class="item"><input type="checkbox" class="item-check" id="c19" data-pillar="5">
-          <span><span class="item-title">Korelasi DXY, dollar index</span><span class="item-desc">DXY menguat biasanya menekan aset berisiko termasuk crypto secara bersamaan</span></span></label>
-        <label class="item"><input type="checkbox" class="item-check" id="c20" data-pillar="5">
-          <span><span class="item-title">Korelasi Nasdaq/SPX</span><span class="item-desc">Crypto masih risk-on asset, perhatikan arah indeks saham teknologi global</span></span></label>
-        <label class="item"><input type="checkbox" class="item-check" id="c21" data-pillar="5">
-          <span><span class="item-title">Kalender makro berdampak tinggi</span><span class="item-desc">Hati-hati posisi besar mendekati rilis CPI, FOMC, atau NFP yang memicu volatilitas liar</span></span></label>
-        <label class="item"><input type="checkbox" class="item-check" id="c22" data-pillar="5">
-          <span><span class="item-title">Total stablecoin market cap trend</span><span class="item-desc">Total dry powder pasar naik, likuiditas siap mengalir ke aset berisiko</span></span></label>
-      </div>
-
-      <div class="tab-panel panel" data-panel="6" hidden style="--accent:var(--p6); --accent-bg:var(--p6-bg); margin-bottom:8px;">
-        <div class="panel-head">
-          <div class="panel-icon"><i class="ti ti-shield-check"></i></div>
-          <div>
-            <span class="panel-title">Execution quality &amp; risk control</span>
-            <span class="panel-source">order book · coinglass insurance fund</span>
-          </div>
-          <span class="panel-chip" id="panel-chip-6">0/4</span>
-        </div>
-        <label class="item"><input type="checkbox" class="item-check" id="c23" data-pillar="6">
-          <span><span class="item-title">Order book depth &amp; slippage</span><span class="item-desc">Pastikan likuiditas cukup agar entry atau exit besar tidak menggerakkan harga sendiri</span></span></label>
-        <label class="item"><input type="checkbox" class="item-check" id="c24" data-pillar="6">
-          <span><span class="item-title">Insurance fund / kesehatan bursa</span><span class="item-desc">Insurance fund menipis di Coinglass, risiko liquidation cascade dan de-leveraging paksa naik</span></span></label>
-        <label class="item"><input type="checkbox" class="item-check" id="c25" data-pillar="6">
-          <span><span class="item-title">Risk-reward &amp; position size sebelum entry</span><span class="item-desc">Tanpa RR dan size yang jelas, semua edge di atas tidak banyak berarti</span></span></label>
-        <label class="item"><input type="checkbox" class="item-check" id="c26" data-pillar="6">
-          <span><span class="item-title">Correlation exposure check</span><span class="item-desc">Hindari membuka banyak posisi di aset yang bergerak searah, overexposure tersembunyi</span></span></label>
-      </div>
-
-      <section class="levels">
-        <div class="level-card good"><i class="ti ti-trending-up"></i><div><span class="lc-label">tinggi · 75% ke atas</span><span class="lc-desc">Setup kuat, mayoritas pilar terkonfirmasi dan hexagon terlihat penuh</span></div></div>
-        <div class="level-card warn"><i class="ti ti-minus-vertical"></i><div><span class="lc-label">sedang · 40 sampai 74%</span><span class="lc-desc">Sebagian terkonfirmasi, masih ada celah di satu atau dua pilar</span></div></div>
-        <div class="level-card bad"><i class="ti ti-trending-down"></i><div><span class="lc-label">kurang · di bawah 40%</span><span class="lc-desc">Hexagon timpang atau kosong, lebih baik cari peluang lain</span></div></div>
-      </section>
     </main>
   </div>
-
-  <footer>
-    <p>Checklist ini alat bantu menstrukturkan riset sendiri, bukan sinyal beli/jual otomatis dan bukan nasihat finansial. Data on-chain dan derivatives tetap perlu dicek manual di Coinglass, Artemis, Arkham, dan DefiLlama — keputusan posisi dan risiko sepenuhnya di tangan kamu.</p>
-    <div class="foot-row">
-      <span class="tag">confluence-checklist · v2.0</span>
-      <span class="tag" id="footer-status">progress tersimpan otomatis di browser ini</span>
-    </div>
-  </footer>
 </div>
+
+<footer><p>Bukan nasihat finansial. Checklist ini alat bantu berpikir — keputusan entry, hold, dan manajemen risiko sepenuhnya di tangan kamu.</p></footer>
 
 <script>
 (function(){
-  var svgNS = 'http://www.w3.org/2000/svg';
-  var CX = 110, CY = 110, MAXR = 78;
-  var pillarColors = ['#FFA53D','#1FE6C4','#B07CFF','#FF5FA8','#4FA8FF','#FF5C5C'];
-  var LEVELS = {
-    gray:{stroke:'#5C6478', fill:'rgba(92,100,120,0.15)'},
-    good:{stroke:'#3DDC84', fill:'rgba(61,220,132,0.18)'},
-    warn:{stroke:'#FFC93C', fill:'rgba(255,201,60,0.18)'},
-    bad:{stroke:'#FF5C5C', fill:'rgba(255,92,92,0.18)'}
-  };
-  var LEVEL_LABELS = { gray:'belum ada data', good:'probabilitas tinggi', warn:'probabilitas sedang', bad:'probabilitas kurang' };
-  var STORAGE_KEY = 'confluence-checklist-v2';
-  var TAB_KEY = 'confluence-checklist-tab';
+  var NS = 'http://www.w3.org/2000/svg';
+  var STORE = 'tdt-v3';
+  var CX=110, CY=110, MR=78;
 
-  function pointFor(axisIndex, r){
-    var angle = (-90 + axisIndex * 60) * Math.PI / 180;
-    return [CX + r * Math.cos(angle), CY + r * Math.sin(angle)];
+  /* ── DATA ─────────────────────────────────────────── */
+  var DATA = {
+    spot:{
+      pillars:[
+        {id:'val',  label:'Valuasi',        color:'#FFA53D', short:'VAL'},
+        {id:'rev',  label:'Revenue',        color:'#1FE6C4', short:'REV'},
+        {id:'adopt',label:'Adopsi',         color:'#B07CFF', short:'ADOPT'},
+        {id:'token',label:'Tokenomics',     color:'#FF5FA8', short:'TOKEN'},
+        {id:'flow', label:'Capital Flow',   color:'#4FA8FF', short:'FLOW'},
+        {id:'narr', label:'Narasi',         color:'#FFD166', short:'NARR'}
+      ],
+      sections:[
+        {
+          id:'val', label:'VALUASI — setara P/E & P/S di saham',
+          source:'Token Terminal · Artemis · DefiLlama',
+          questions:[
+            {key:'sv1', title:'FDV / Revenue (annualized) di bawah 100x?',
+             hint:'Token Terminal atau Artemis — FDV dibagi revenue setahun. <50x = murah (undervalued) · <100x = wajar · >200x = pure spekulasi. Mirip P/E saham growth.'},
+            {key:'sv2', title:'Market Cap / TVL di bawah 2x? (khusus DeFi protocol)',
+             hint:'DefiLlama — untuk lending, DEX, yield aggregator. Mcap/TVL <1x = TVL backing valuasi kuat. >3x = premium besar tanpa fundamental, seperti saham dengan P/Book tinggi.'},
+            {key:'sv3', title:'Fee yield (fees tahunan / FDV) di atas 1%?',
+             hint:'Seperti dividend yield. Protocol yang punya cash flow nyata punya floor valuasi. Fee yield >3% = sangat menarik. Makin tinggi makin baik.'}
+          ]
+        },
+        {
+          id:'rev', label:'REVENUE & GROWTH — seperti income statement',
+          source:'Artemis · Token Terminal',
+          questions:[
+            {key:'sv4', title:'Revenue / fees tumbuh lebih dari 20% vs bulan lalu?',
+             hint:'Artemis — lihat 90 hari terakhir. Tren naik konsisten = bisnis growing, layak premium. Tren turun 2 bulan berturut-turut = narasi melemah, pertimbangkan exit.'},
+            {key:'sv5', title:'Ada spike revenue 48 jam terakhir tapi harga belum naik?',
+             hint:'Artemis — fee spike tanpa pump harga = window masuk early. Smart money belum masuk semua. Kalau keduanya sudah naik berbarengan, kamu telat.'}
+          ]
+        },
+        {
+          id:'adopt', label:'ADOPSI & NETWORK EFFECT — seperti user growth metrics',
+          source:'Artemis · DefiLlama · Electric Capital',
+          questions:[
+            {key:'sv6', title:'Daily Active Addresses naik month-over-month?',
+             hint:'Artemis — user base yang tumbuh = adoption nyata, bukan bot atau farming. Stagnan padahal harga naik = pump tanpa substansi, exit plan.'},
+            {key:'sv7', title:'TVL tumbuh dalam 30 hari terakhir?',
+             hint:'DefiLlama — modal masuk ke protokol = kepercayaan bertumbuh. TVL turun sementara harga naik = distribusi, danger signal.'},
+            {key:'sv8', title:'Developer activity (GitHub commit) masih aktif?',
+             hint:'Artemis atau developerreport.com — tim aktif building = protokol tidak abandoned. Absen >30 hari dari commit = red flag besar, seperti manajemen resign.'}
+          ]
+        },
+        {
+          id:'token', label:'TOKENOMICS — seperti analisis dilusi saham & cap table',
+          source:'TokenUnlocks · CoinGecko · Arkham',
+          questions:[
+            {key:'sv9', title:'Inflation rate token di bawah 5% per tahun?',
+             hint:'TokenUnlocks atau CoinGecko tokenomics — supply yang inflate cepat menekan harga setiap hari secara struktural, persis seperti perusahaan yang terus rights issue.'},
+            {key:'sv10', title:'Tidak ada unlock >5% circulating supply dalam 30 hari ke depan?',
+             hint:'TokenUnlocks.app — jadwal unlock VC dan team. Mereka yang lock 2-3 tahun tidak peduli chart teknikal. Mereka akan jual ke market price apapun saat unlock tiba.'},
+            {key:'sv11', title:'Top 10 wallet tidak pegang lebih dari 50% total supply?',
+             hint:'Arkham atau Etherscan token holders — konsentrasi tinggi = risiko whale dump kapan saja. Distribusi yang menyebar = harga lebih stabil, mirip free float tinggi di saham.'}
+          ]
+        },
+        {
+          id:'flow', label:'CAPITAL FLOW — arus modal institusional & retail',
+          source:'DefiLlama · CryptoQuant · Arkham · Nansen',
+          questions:[
+            {key:'sv12', title:'Stablecoin baru masuk ke chain dalam 7 hari?',
+             hint:'DefiLlama chain stablecoin flow — ini adalah oksigen likuiditas. Tanpa USDT/USDC baru yang masuk, altcoin tidak bisa naik secara struktural. Siapa yang beli kalau tidak ada dry powder?'},
+            {key:'sv13', title:'Exchange reserve token ini sedang turun (net outflow)?',
+             hint:'CryptoQuant atau Glassnode — token keluar dari exchange = holder akumulasi, tidak mau jual. Token masuk exchange dalam volume besar = holder bersiap distribusi.'},
+            {key:'sv14', title:'Smart money / VC wallet sedang akumulasi, bukan distribusi?',
+             hint:'Arkham atau Nansen — wallet berlabel VC/whale deposit ke exchange = distribusi ke ritel. Tarik dari exchange = akumulasi. Jangan beli ketika tangan kuat sedang jual.'}
+          ]
+        },
+        {
+          id:'narr', label:'NARASI & KATALIS — seperti sector rotation & event-driven',
+          source:'LunarCrush · Santiment · TokenUnlocks · CT',
+          questions:[
+            {key:'sv15', title:'Sektor token ini sedang dalam momentum narasi yang aktif?',
+             hint:'AI, RWA, DePIN, L2, GameFi — apakah sektor ini sedang di spotlight market? Narasi yang tepat bisa pump token dengan fundamental biasa jauh lebih cepat dari yang bagus fundamentalnya tapi tanpa narasi.'},
+            {key:'sv16', title:'Ada catalyst konkret dalam 30-60 hari ke depan?',
+             hint:'Mainnet launch, major upgrade, listing bursa tier-1, airdrop snapshot, partnership besar. Binary event yang terjadwal = potensi ekspansi valuasi mendadak.'},
+            {key:'sv17', title:'Social mention tumbuh tapi harga belum breakout?',
+             hint:'LunarCrush atau Santiment social dominance — mention naik tapi harga masih flat = fase akumulasi awal, entry window bagus. Kalau keduanya sudah ATH berbarengan = kamu terlambat.'}
+          ]
+        }
+      ],
+      exits:[
+        {level:'red',  text:'Smart money deposit token dalam jumlah besar ke CEX — cek Arkham/Nansen. Ini sinyal distribusi aktif ke ritel.'},
+        {level:'red',  text:'Token unlock major terjadi (>5% circulating supply) — supply baru hantam order book.'},
+        {level:'red',  text:'Revenue turun dua bulan berturut-turut tanpa penjelasan roadmap yang jelas.'},
+        {level:'yellow', text:'FDV/Revenue mulai melampaui 200x tanpa justifikasi growth baru — valuasi sudah stretched.'},
+        {level:'yellow', text:'Social mention dan harga keduanya ATH berbarengan — biasanya ini adalah fase distribusi puncak, bukan awal rally.'},
+        {level:'yellow', text:'BTC dominance mulai naik agresif — modal rotasi ke BTC, altcoin cenderung underperform, pertimbangkan reduce.'}
+      ]
+    },
+
+    futures:{
+      pillars:[
+        {id:'oi',   label:'OI & Price',    color:'#FFA53D', short:'OI'},
+        {id:'fund', label:'Funding',       color:'#1FE6C4', short:'FUND'},
+        {id:'cvd',  label:'CVD Signal',    color:'#B07CFF', short:'CVD'},
+        {id:'pos',  label:'Positioning',   color:'#FF5FA8', short:'POS'},
+        {id:'liq',  label:'Likuidasi',     color:'#4FA8FF', short:'LIQ'},
+        {id:'macro',label:'Makro & Flow',  color:'#FFD166', short:'MAKRO'}
+      ],
+      sections:[
+        {
+          id:'oi', label:'OPEN INTEREST & PRICE ACTION',
+          source:'Coinglass',
+          questions:[
+            {key:'fq1', title:'OI dan harga bergerak searah?',
+             hint:'Coinglass — harga naik + OI naik = fresh money masuk, tren asli. Harga naik + OI turun = short squeeze paksa, bukan tren beli fundamental. Jangan long di skenario itu.'},
+            {key:'fq2', title:'OI tidak overstretched — tidak spike >30% dalam 24 jam?',
+             hint:'OI naik terlalu cepat = leverage pasar penuh sesak. Market maker sangat suka flush leverage berlebihan sebelum melanjutkan tren asli. Sabar, beli setelah flushed.'}
+          ]
+        },
+        {
+          id:'fund', label:'FUNDING RATE & BASIS SPREAD',
+          source:'Coinglass · Laevitas · Velo',
+          questions:[
+            {key:'fq3', title:'Funding rate dalam range normal?',
+             hint:'Normal: -0.01% s/d +0.05% per 8 jam. Sangat positif (>0.1%) = ritel long berlebihan, bayar mahal, rawan mean-reversion short. Sangat negatif = short crowded, rawan squeeze.'},
+            {key:'fq4', title:'Basis spread Perp vs Spot tidak extreme?',
+             hint:'Laevitas atau Velo — extreme contango (perp jauh lebih mahal dari spot) = too many longs. Extreme backwardation = shorts crowded. Keduanya adalah sinyal reversal mendekat.'}
+          ]
+        },
+        {
+          id:'cvd', label:'CUMULATIVE VOLUME DELTA (CVD)',
+          source:'Coinalyze · Velo Data',
+          questions:[
+            {key:'fq5', title:'CVD Spot mengkonfirmasi arah yang sama dengan pergerakan harga?',
+             hint:'Coinalyze atau Velo — CVD Spot naik = pembelian nyata di spot market. CVD Perp naik tapi CVD Spot flat atau turun = spekulasi tanpa backing beli nyata = formasi top mekanis.'},
+            {key:'fq6', title:'Tidak ada divergence besar antara price action dan CVD?',
+             hint:'Harga buat higher high tapi CVD lower high = distribusi diam-diam. Big player menjual secara bertahap ke buyer yang FOMO. Ini adalah sinyal klasik distribusi Wyckoff.'}
+          ]
+        },
+        {
+          id:'pos', label:'TRADER POSITIONING',
+          source:'Coinglass',
+          questions:[
+            {key:'fq7', title:'Top traders by margin di posisi searah denganmu?',
+             hint:'Coinglass — filter Long/Short ratio hanya untuk top accounts by margin size. Kalau ritel 70% long tapi top accounts 60% short, kamu tahu pihak mana yang lebih sering benar.'},
+            {key:'fq8', title:'Tidak ada extreme one-sided positioning yang melawan arahmu?',
+             hint:'L/S ratio global yang sangat skewed ke satu arah = sentiment berlebihan = sinyal kontrarian klasik. Pasar adalah mekanisme yang dirancang untuk membuat mayoritas salah di turning point.'}
+          ]
+        },
+        {
+          id:'liq', label:'LIQUIDATION HEATMAP — efek magnet',
+          source:'Coinglass · Hyblock',
+          questions:[
+            {key:'fq9', title:'Tidak ada cluster likuidasi massive tepat di area entry?',
+             hint:'Heatmap liquidation Coinglass — cluster $20-50M+ di dekat harga sekarang berarti algoritma MM akan berburu ke sana dulu sebelum arah utama dilanjutkan.'},
+            {key:'fq10', title:'Cluster likuidasi terbesar sejalan dengan atau lebih jauh dari target TP?',
+             hint:'Jadikan cluster likuidasi terbesar (atas untuk long, bawah untuk short) sebagai anchor target TP. Pasar selalu bergerak menuju likuiditas terdalam — jadikan itu keuntunganmu, bukan kerugianmu.'}
+          ]
+        },
+        {
+          id:'macro', label:'MAKRO, OPTIONS & FLOW',
+          source:'ForexFactory · Deribit · Aave · DefiLlama',
+          questions:[
+            {key:'fq11', title:'Tidak ada rilis data makro major dalam 4 jam ke depan?',
+             hint:'CPI, FOMC, NFP, PCE — bisa liquidate ribuan posisi leveraged dalam hitungan detik. Kurangi atau tutup posisi besar sebelum data keluar, bukan sesudah.'},
+            {key:'fq12', title:'Hari ini bukan Jumat expiry options, atau sudah tahu level Max Pain?',
+             hint:'Deribit — menjelang expiry Jumat, Market Maker punya insentif besar menarik harga spot mendekati level Max Pain untuk memaksimalkan kerugian pembeli opsi. Ini bukan teori, ini mekanis.'},
+            {key:'fq13', title:'Borrow rate stablecoin di lending market tidak spike?',
+             hint:'Aave atau Compound — borrow rate USDC/USDT melonjak = semua orang leverage pakai stablecoin pinjaman. Pasar sangat crowded leveraged. Rawan cascade liquidation kalau harga balik tiba-tiba.'}
+          ]
+        }
+      ]
+    }
+  };
+
+  /* ── STATE ─────────────────────────────────────────── */
+  var state = {mode:'spot', coin:'', ans:{spot:{}, futures:{}}};
+
+  function loadState(){
+    try{var r=localStorage.getItem(STORE);if(r)Object.assign(state,JSON.parse(r));}catch(e){}
+  }
+  function saveState(){
+    try{localStorage.setItem(STORE,JSON.stringify(state));}catch(e){}
+  }
+
+  /* ── RADAR ─────────────────────────────────────────── */
+  function mkEl(tag,attrs){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);return e;}
+
+  function ptFor(i,r){
+    var a=(-90+i*60)*Math.PI/180;
+    return [CX+r*Math.cos(a), CY+r*Math.sin(a)];
   }
 
   function buildStaticRadar(){
-    var gridG = document.getElementById('radar-grid');
-    var axesG = document.getElementById('radar-axes');
-    var labelsG = document.getElementById('radar-labels');
-    [0.25, 0.5, 0.75, 1].forEach(function(f){
-      var pts = [];
-      for(var i = 0; i < 6; i++){ pts.push(pointFor(i, MAXR * f)); }
-      var poly = document.createElementNS(svgNS, 'polygon');
-      poly.setAttribute('points', pts.map(function(p){ return p[0] + ',' + p[1]; }).join(' '));
-      poly.setAttribute('class', 'radar-grid-line');
-      gridG.appendChild(poly);
+    var grd=document.getElementById('rgrid');
+    var axs=document.getElementById('raxes');
+    var lbl=document.getElementById('rlabels');
+    [.25,.5,.75,1].forEach(function(f){
+      var pts=[];for(var i=0;i<6;i++)pts.push(ptFor(i,MR*f));
+      var p=mkEl('polygon',{points:pts.map(function(p){return p[0]+','+p[1];}).join(' '),fill:'none',stroke:'rgba(255,255,255,0.09)','stroke-width':'0.75'});
+      grd.appendChild(p);
     });
-    for(var i = 0; i < 6; i++){
-      var p = pointFor(i, MAXR);
-      var line = document.createElementNS(svgNS, 'line');
-      line.setAttribute('x1', CX); line.setAttribute('y1', CY);
-      line.setAttribute('x2', p[0]); line.setAttribute('y2', p[1]);
-      line.setAttribute('class', 'radar-axis-line');
-      axesG.appendChild(line);
-
-      var lp = pointFor(i, MAXR + 16);
-      var text = document.createElementNS(svgNS, 'text');
-      text.setAttribute('x', lp[0]); text.setAttribute('y', lp[1]);
-      text.setAttribute('text-anchor', 'middle');
-      text.setAttribute('dominant-baseline', 'middle');
-      text.setAttribute('class', 'radar-label');
-      text.setAttribute('fill', pillarColors[i]);
-      text.textContent = 'P' + (i + 1);
-      labelsG.appendChild(text);
+    for(var i=0;i<6;i++){
+      var p0=ptFor(i,MR);
+      axs.appendChild(mkEl('line',{x1:CX,y1:CY,x2:p0[0],y2:p0[1],stroke:'rgba(255,255,255,0.07)','stroke-width':'0.75'}));
+      var lp=ptFor(i,MR+16);
+      var t=mkEl('text',{x:lp[0],y:lp[1],'text-anchor':'middle','dominant-baseline':'middle',fill:'#5C6478','font-family':'JetBrains Mono','font-size':'8.5','font-weight':'600'});
+      t.setAttribute('id','rlbl-'+i);
+      t.textContent='P'+(i+1);
+      lbl.appendChild(t);
     }
   }
 
-  function loadJSON(key, fallback){
-    try{ var raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
-    catch(e){ return fallback; }
-  }
-  function saveJSON(key, value){
-    try{ localStorage.setItem(key, JSON.stringify(value)); }
-    catch(e){ /* storage unavailable, continue with in-memory state only */ }
-  }
-
-  function setText(id, text){ var el = document.getElementById(id); if(el){ el.textContent = text; } }
-
-  function update(){
-    var boxes = Array.prototype.slice.call(document.querySelectorAll('.item-check'));
-    var total = boxes.length;
-    var checked = 0;
-    var pillarData = {1:{c:0,t:0},2:{c:0,t:0},3:{c:0,t:0},4:{c:0,t:0},5:{c:0,t:0},6:{c:0,t:0}};
-    var state = {};
-
-    boxes.forEach(function(b){
-      var p = b.getAttribute('data-pillar');
-      pillarData[p].t++;
-      if(b.checked){ checked++; pillarData[p].c++; }
-      state[b.id] = b.checked;
+  function updateRadar(pScores){
+    var mode=DATA[state.mode];
+    var pils=mode.pillars;
+    var COLORS={
+      entry:['#3DDC84','rgba(61,220,132,0.18)'],
+      watch:['#FFCA28','rgba(255,202,40,0.18)'],
+      skip:['#FF5252','rgba(255,82,82,0.18)'],
+      none:['#5C6478','rgba(92,100,120,0.13)']
+    };
+    var lvl=calcLevel();
+    var col=COLORS[lvl]||COLORS.none;
+    var pts=pils.map(function(p,i){
+      var f=pScores[p.id]||0;
+      return ptFor(i,MR*Math.max(f,0.04));
     });
-    saveJSON(STORAGE_KEY, state);
+    var poly=document.getElementById('rpoly');
+    poly.setAttribute('points',pts.map(function(p){return p[0]+','+p[1];}).join(' '));
+    poly.setAttribute('fill',col[1]);
+    poly.setAttribute('stroke',col[0]);
+    var dots=document.getElementById('rdots');
+    dots.innerHTML='';
+    pts.forEach(function(pt,i){
+      dots.appendChild(mkEl('circle',{cx:pt[0],cy:pt[1],r:'3.4',fill:pils[i].color}));
+    });
+    // update label colors
+    pils.forEach(function(p,i){
+      var el=document.getElementById('rlbl-'+i);
+      if(el)el.setAttribute('fill',p.color);
+    });
+  }
 
-    var pct = total ? Math.round((checked / total) * 100) : 0;
-    setText('score-num', checked + ' / ' + total);
-    setText('score-pct', pct + '%');
-    setText('mini-score', checked + '/' + total);
-    document.getElementById('score-bar').style.width = pct + '%';
+  /* ── SCORING ────────────────────────────────────────── */
+  function calcScores(){
+    var mode=DATA[state.mode];
+    var ans=state.ans[state.mode]||{};
+    var total=0, yes=0;
+    var byPillar={};
+    mode.pillars.forEach(function(p){byPillar[p.id]={yes:0,total:0};});
+    mode.sections.forEach(function(sec){
+      sec.questions.forEach(function(q){
+        total++;
+        if(byPillar[sec.id])byPillar[sec.id].total++;
+        if(ans[q.key]==='yes'){yes++;if(byPillar[sec.id])byPillar[sec.id].yes++;}
+      });
+    });
+    var pct=total?Math.round((yes/total)*100):0;
+    var pScores={};
+    for(var id in byPillar){
+      var d=byPillar[id];
+      pScores[id]=d.total?d.yes/d.total:0;
+    }
+    return {total:total,yes:yes,pct:pct,byPillar:byPillar,pScores:pScores};
+  }
 
-    var lvl = checked === 0 ? 'gray' : (pct >= 75 ? 'good' : (pct >= 40 ? 'warn' : 'bad'));
-    var c = LEVELS[lvl];
-    document.getElementById('score-bar').style.background = c.stroke;
-    document.getElementById('mini-dot').style.background = c.stroke;
-    var badge = document.getElementById('level-badge');
-    badge.textContent = LEVEL_LABELS[lvl];
-    badge.style.color = c.stroke;
-    badge.style.borderColor = c.stroke;
-    badge.style.background = c.fill;
+  function calcLevel(){
+    var sc=calcScores();
+    if(sc.yes===0)return 'none';
+    if(sc.pct>=70)return 'entry';
+    if(sc.pct>=42)return 'watch';
+    return 'skip';
+  }
 
-    for(var p = 1; p <= 6; p++){
-      var label = pillarData[p].c + '/' + pillarData[p].t;
-      setText('panel-chip-' + p, label);
-      setText('tab-chip-' + p, label);
-      setText('chip-p' + p, label);
+  /* ── HOLD DURATION (spot only) ─────────────────────── */
+  function getHold(pScores){
+    var val=pScores.val||0, rev=pScores.rev||0, adopt=pScores.adopt||0;
+    var token=pScores.token||0, flow=pScores.flow||0, narr=pScores.narr||0;
+    var fund=(val+rev+adopt)/3;
+    var struct=(token+flow)/2;
+    if(fund>=.70&&struct>=.60){
+      return {dur:'3 – 6 Bulan', type:'Fundamental Play', note:'Valuasi & growth solid', color:'#3DDC84'};
+    }
+    if(fund>=.55&&narr>=.65){
+      return {dur:'1 – 3 Bulan', type:'Fundamental + Narasi', note:'Didukung catalyst aktif', color:'#4FA8FF'};
+    }
+    if(narr>=.65&&flow>=.60){
+      return {dur:'2 – 6 Minggu', type:'Narrative Play', note:'Jual sebelum narasi fade', color:'#FFA53D'};
+    }
+    if(flow>=.50||narr>=.45){
+      return {dur:'1 – 4 Minggu', type:'Momentum Play', note:'Trailing stop ketat', color:'#FFCA28'};
+    }
+    return {dur:'Belum jelas', type:'Tunggu konfirmasi', note:'Score terlalu rendah', color:'#5C6478'};
+  }
+
+  /* ── RENDER QUESTIONS ──────────────────────────────── */
+  function renderAll(){
+    var wrap=document.getElementById('qWrap');
+    wrap.innerHTML='';
+    var mode=DATA[state.mode];
+    var ans=state.ans[state.mode]||{};
+    mode.sections.forEach(function(sec){
+      var pil=mode.pillars.find(function(p){return p.id===sec.id;})||{color:'#5C6478'};
+      // Section header
+      var hd=document.createElement('div');
+      hd.className='sec-hd';
+      hd.innerHTML='<span class="sec-dot" style="background:'+pil.color+'"></span><span class="sec-label">'+sec.label+'</span><span class="sec-src">'+sec.source+'</span>';
+      wrap.appendChild(hd);
+      sec.questions.forEach(function(q){
+        wrap.appendChild(makeCard(q,sec.id));
+      });
+    });
+    updateAll();
+  }
+
+  function makeCard(q,pillarId){
+    var ans=state.ans[state.mode]||{};
+    var a=ans[q.key]||null;
+    var card=document.createElement('div');
+    card.className='q-card'+(a==='yes'?' yes':a==='no'?' no':'');
+    card.dataset.key=q.key;
+    card.dataset.pillar=pillarId;
+    card.innerHTML=
+      '<div class="q-left">'+
+        '<span class="q-title">'+q.title+'</span>'+
+        '<span class="q-hint">'+q.hint+'</span>'+
+      '</div>'+
+      '<div class="yn">'+
+        '<button class="yn-btn'+(a==='yes'?' y-on':'')+'" data-k="'+q.key+'" data-v="yes">YES</button>'+
+        '<button class="yn-btn'+(a==='no'?' n-on':'')+'" data-k="'+q.key+'" data-v="no">NO</button>'+
+      '</div>';
+    card.querySelectorAll('.yn-btn').forEach(function(btn){
+      btn.addEventListener('click',function(){
+        if(!state.ans[state.mode])state.ans[state.mode]={};
+        var cur=state.ans[state.mode][q.key];
+        if(cur===btn.dataset.v){delete state.ans[state.mode][q.key];}
+        else{state.ans[state.mode][q.key]=btn.dataset.v;}
+        saveState();
+        // update this card
+        var a2=state.ans[state.mode][q.key]||null;
+        card.className='q-card'+(a2==='yes'?' yes':a2==='no'?' no':'');
+        card.querySelectorAll('.yn-btn').forEach(function(b2){
+          b2.className='yn-btn'+(state.ans[state.mode][q.key]===b2.dataset.v?(b2.dataset.v==='yes'?' y-on':' n-on'):'');
+        });
+        updateAll();
+      });
+    });
+    return card;
+  }
+
+  /* ── UPDATE ALL UI ─────────────────────────────────── */
+  function setText(id,t){var e=document.getElementById(id);if(e)e.textContent=t;}
+
+  function updateAll(){
+    var sc=calcScores();
+    var lvl=calcLevel();
+    var coin=(document.getElementById('coinInp').value.trim().toUpperCase()||'—');
+
+    // COLORS
+    var C={
+      entry:{bar:var_green='#3DDC84',badge:'entry',bdg_bg:'rgba(61,220,132,0.13)',bdg_col:'#3DDC84',emoji:'✅',signal:coin+' — ENTRY',sub:'Probabilitas tinggi · '+sc.yes+' dari '+sc.total+' faktor terkonfirmasi'},
+      watch:{bar:'#FFCA28',badge:'tunggu',bdg_bg:'rgba(255,202,40,0.13)',bdg_col:'#FFCA28',emoji:'⏳',signal:coin+' — TUNGGU',sub:'Probabilitas sedang · masih ada '+(sc.total-sc.yes)+' faktor yang belum mendukung'},
+      skip:{bar:'#FF5252',badge:'skip',bdg_bg:'rgba(255,82,82,0.13)',bdg_col:'#FF5252',emoji:'❌',signal:coin+' — SKIP',sub:'Probabilitas rendah · cari setup lain yang lebih bersih'},
+      none:{bar:'#5C6478',badge:'—',bdg_bg:'transparent',bdg_col:'#5C6478',emoji:'🤔',signal:'Belum ada jawaban',sub:'Jawab pertanyaan di atas untuk melihat verdict'}
+    };
+    var c=C[lvl]||C.none;
+
+    // topbar
+    setText('top-mode',state.mode.toUpperCase()+' MODE');
+    var tb=document.getElementById('top-badge');
+    if(tb){tb.textContent=sc.yes+'/'+sc.total;tb.style.color=c.bar;tb.style.borderColor=c.bar;tb.style.background=c.bdg_bg;}
+
+    // score panel
+    setText('sc-num',sc.yes+' / '+sc.total);
+    setText('sc-pct',sc.pct+'%');
+    var sbf=document.getElementById('sc-bar');
+    if(sbf){sbf.style.width=sc.pct+'%';sbf.style.background=c.bar;}
+    var scl=document.getElementById('sc-level');
+    if(scl){scl.textContent=c.badge==='—'?'belum ada jawaban':c.badge;scl.style.color=c.bar;scl.style.borderColor=c.bar;scl.style.background=c.bdg_bg;}
+
+    // legend
+    var leg=document.getElementById('sc-legend');
+    if(leg){
+      leg.innerHTML='';
+      DATA[state.mode].pillars.forEach(function(p){
+        var d=sc.byPillar[p.id]||{yes:0,total:0};
+        var row=document.createElement('div');row.className='leg-row';
+        row.innerHTML='<span class="leg-dot" style="background:'+p.color+'"></span><span class="leg-name">'+p.label+'</span><span class="leg-val">'+d.yes+'/'+d.total+'</span>';
+        leg.appendChild(row);
+      });
     }
 
-    var pts = [];
-    for(var i = 0; i < 6; i++){
-      var frac = pillarData[i + 1].t ? pillarData[i + 1].c / pillarData[i + 1].t : 0;
-      pts.push(pointFor(i, MAXR * Math.max(frac, 0.035)));
+    // radar
+    updateRadar(sc.pScores);
+
+    // verdict card
+    var vc=document.getElementById('vCard');
+    if(vc){vc.className='verdict-main '+(lvl==='none'?'v-none':lvl==='entry'?'v-entry':lvl==='watch'?'v-watch':'v-skip');}
+    setText('vEmoji',c.emoji);
+    setText('vSignal',c.signal);
+    setText('vSub',c.sub);
+    setText('vNum',sc.yes>0?(sc.yes+'/'+sc.total):'—');
+    var vb=document.getElementById('vBar');if(vb){vb.style.width=sc.pct+'%';vb.style.background=c.bar;}
+    var vbw=document.getElementById('vBarWide');if(vbw){vbw.style.width=sc.pct+'%';vbw.style.background=c.bar;}
+
+    // hold duration & exit (spot only)
+    var isSpot=state.mode==='spot';
+    var holdRow=document.getElementById('holdRow');
+    var exitBlock=document.getElementById('exitBlock');
+    if(holdRow){holdRow.hidden=!(isSpot&&sc.yes>0);}
+    if(exitBlock){exitBlock.hidden=!(isSpot&&lvl!=='none');}
+
+    if(isSpot&&sc.yes>0){
+      var h=getHold(sc.pScores);
+      setText('holdDur',h.dur);
+      var hv=document.getElementById('holdDur');if(hv)hv.style.color=h.color;
+      setText('holdType',h.type);
+      setText('holdSetup',h.type);
+      setText('holdNote',h.note);
     }
-    var dataPoly = document.getElementById('radar-data');
-    dataPoly.setAttribute('points', pts.map(function(pt){ return pt[0] + ',' + pt[1]; }).join(' '));
-    dataPoly.setAttribute('fill', c.fill);
-    dataPoly.setAttribute('stroke', c.stroke);
-
-    var dotsG = document.getElementById('radar-dots');
-    dotsG.innerHTML = '';
-    pts.forEach(function(pt, i){
-      var circle = document.createElementNS(svgNS, 'circle');
-      circle.setAttribute('cx', pt[0]); circle.setAttribute('cy', pt[1]);
-      circle.setAttribute('r', 3.2);
-      circle.setAttribute('fill', pillarColors[i]);
-      dotsG.appendChild(circle);
-    });
+    if(isSpot&&lvl!=='none'){
+      var el=document.getElementById('exitList');
+      if(el){
+        el.innerHTML='';
+        DATA.spot.exits.forEach(function(x){
+          var it=document.createElement('div');it.className='exit-item';
+          it.innerHTML='<span class="exit-badge">'+(x.level==='red'?'🔴':'🟡')+'</span><span>'+x.text+'</span>';
+          el.appendChild(it);
+        });
+      }
+    }
   }
 
-  function showTab(n){
-    n = String(n);
-    var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
-    tabs.forEach(function(t){
-      var active = t.getAttribute('data-tab') === n;
-      t.classList.toggle('active', active);
-      t.setAttribute('aria-selected', active ? 'true' : 'false');
-      t.setAttribute('tabindex', active ? '0' : '-1');
-    });
-    document.querySelectorAll('.tab-panel').forEach(function(p){
-      p.hidden = p.getAttribute('data-panel') !== n;
-    });
-    saveJSON(TAB_KEY, n);
+  /* ── MODE ───────────────────────────────────────────── */
+  function setMode(m){
+    state.mode=m;
+    saveState();
+    document.getElementById('btnSpot').className='mode-btn'+(m==='spot'?' active-spot':'');
+    document.getElementById('btnFutures').className='mode-btn'+(m==='futures'?' active-futures':'');
+    renderAll();
   }
 
-  function restoreState(){
-    var state = loadJSON(STORAGE_KEY, {});
-    document.querySelectorAll('.item-check').forEach(function(b){
-      if(state[b.id]){ b.checked = true; }
-    });
-    var savedTab = loadJSON(TAB_KEY, '1');
-    showTab(savedTab);
-  }
-
+  /* ── INIT ────────────────────────────────────────────── */
   function init(){
+    loadState();
     buildStaticRadar();
-    restoreState();
-
-    document.querySelectorAll('.item-check').forEach(function(b){
-      b.addEventListener('change', update);
+    document.getElementById('coinInp').value=state.coin||'';
+    document.getElementById('coinInp').addEventListener('input',function(){state.coin=this.value.trim();saveState();updateAll();});
+    document.getElementById('btnSpot').addEventListener('click',function(){setMode('spot');});
+    document.getElementById('btnFutures').addEventListener('click',function(){setMode('futures');});
+    document.getElementById('clearAll').addEventListener('click',function(){
+      state.ans={spot:{},futures:{}};state.coin='';
+      document.getElementById('coinInp').value='';
+      saveState();renderAll();
     });
-
-    var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
-    tabs.forEach(function(t){
-      t.addEventListener('click', function(){ showTab(t.getAttribute('data-tab')); });
+    document.getElementById('resetAns').addEventListener('click',function(){
+      state.ans[state.mode]={};saveState();renderAll();
     });
-    document.getElementById('tabs').addEventListener('keydown', function(e){
-      if(e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-      var current = tabs.findIndex(function(t){ return t.classList.contains('active'); });
-      var next = e.key === 'ArrowRight' ? (current + 1) % tabs.length : (current - 1 + tabs.length) % tabs.length;
-      tabs[next].focus();
-      showTab(tabs[next].getAttribute('data-tab'));
-      e.preventDefault();
-    });
-
-    document.getElementById('reset-btn').addEventListener('click', function(){
-      document.querySelectorAll('.item-check').forEach(function(b){ b.checked = false; });
-      saveJSON(STORAGE_KEY, {});
-      update();
-    });
-
-    update();
+    setMode(state.mode);
   }
 
-  if(document.readyState === 'loading'){
-    document.addEventListener('DOMContentLoaded', init);
-  } else {
-    init();
-  }
+  if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',init);}else{init();}
 })();
 </script>
 </body>
